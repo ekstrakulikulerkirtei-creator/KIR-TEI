@@ -225,6 +225,12 @@ input,select{min-height:48px}
   #laporanScreen .noprint{display:none!important}
   #laporanScreen .wrap{max-width:none}
   #laporanDoc{border:0;border-radius:0;padding:0;overflow:visible}
+  /* Tanda tangan di dasar kertas, jauh dari catatan kendala */
+  #laporanDoc{display:flex;flex-direction:column;min-height:266mm}
+  #laporanDoc>*{flex-shrink:0}
+  .penutup{flex:1 1 auto;display:flex;flex-direction:column}
+  .penutup .kendala{margin-bottom:22mm}
+  .penutup .ttd{margin-top:auto}
   .tb tr{break-inside:avoid;page-break-inside:avoid}
   .tb th,.tb tr.tot td,.tb tr.bln td,.tb tr.sub td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .kop .logoKop{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -1508,8 +1514,8 @@ const renderLaporan = () => {
         <div><br>Ketua Wirausaha<div class="nama">${esc(ketua)}</div></div>
         <div>${esc(tglPanjang(new Date()))}<br>Penanggung Jawab<div class="nama">${esc(bendahara)}</div></div>
       </div>
-    </div>
-    <div class="cetak-info">Dicetak dari aplikasi Keuangan Wirausaha KIR TEI pada ${esc(new Date().toLocaleString('id-ID'))}.</div>`;
+      <div class="cetak-info">Dicetak dari aplikasi Keuangan Wirausaha KIR TEI pada ${esc(new Date().toLocaleString('id-ID'))}.</div>
+    </div>`;
 };
 
 ['lapJenis', 'lapMinggu', 'lapBulan', 'lapFoto'].forEach(id => $(id).addEventListener('change', renderLaporan));

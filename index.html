@@ -1,4 +1,15 @@
 <!DOCTYPE html>
+<!--
+  Keuangan Wirausaha KIR TEI
+  VERSI TERBARU : v3.9.1 (22 November 2026)
+  PERUBAHAN v3.9.1: Cetak laporan, blok "Catatan kendala" tetap di atas, sedangkan
+                   Mengetahui / tanda tangan / "Dicetak dari aplikasi" didorong ke dasar kertas
+                   (jarak minimal 22 mm dari catatan kendala). Versi ikut tercetak di laporan.
+  RIWAYAT       : v3.9  Sidebar berisi periode + Keluar, catatan kendala di laporan
+                  v3.8  Kotak konfirmasi dalam aplikasi, catatan modal awal wajib
+                  v3.7  Modal awal, penggabungan nama penanggung jawab, keterangan nama asli
+  Untuk mengganti nomor versi, ubah 3 baris VERSI_* di bagian script paling bawah (cari: VERSI_APP).
+-->
 <html lang="id">
 <head>
 <meta charset="UTF-8">
@@ -51,7 +62,8 @@ textarea{min-height:84px;resize:vertical}
 .menuItem.keluar{color:var(--teks);background:var(--bg)}
 .menuItem small{display:block;font-weight:400;color:var(--abu);font-size:12px}
 .sbBawah{margin-top:auto;padding-top:14px}
-.sbCatatan{font-size:12px;color:var(--abu);text-align:center}
+.sbCatatan{font-size:12px;color:var(--abu);text-align:center;line-height:1.5}
+.sbCatatan b{color:var(--biru)}
 
 /* Banner arsip */
 .banner{background:#fff8e1;border:1px solid #ffe08a;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px;overflow-wrap:anywhere}
@@ -139,7 +151,7 @@ textarea{min-height:84px;resize:vertical}
 
 /* Pemberitahuan singkat */
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2933;color:#fff;padding:12px 20px;border-radius:10px;z-index:99;max-width:90%}
-.foot{text-align:center;color:#98a2b3;font-size:12px;margin:18px 0 6px}
+.foot{text-align:center;color:#98a2b3;font-size:12px;margin:18px 0 6px;line-height:1.5}
 
 /* ============ LAPORAN ============ */
 #laporanScreen{display:block;overflow:auto;z-index:60;align-items:flex-start}
@@ -225,15 +237,18 @@ input,select{min-height:48px}
   #laporanScreen .noprint{display:none!important}
   #laporanScreen .wrap{max-width:none}
   #laporanDoc{border:0;border-radius:0;padding:0;overflow:visible}
-  /* Tanda tangan di dasar kertas, jauh dari catatan kendala */
-  #laporanDoc{display:flex;flex-direction:column;min-height:266mm}
+  .tb tr{break-inside:avoid;page-break-inside:avoid}
+  .tb th,.tb tr.tot td,.tb tr.bln td,.tb tr.sub td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .kop .logoKop{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+  /* v3.10: tanda tangan di dasar kertas, jauh dari catatan kendala.
+     Tinggi 262mm = tinggi A4 (297mm) dikurangi margin atas-bawah (28mm) dan sedikit cadangan.
+     Ubah 22mm di bawah ini untuk mengatur jarak minimal catatan kendala ke tanda tangan. */
+  #laporanDoc{display:flex;flex-direction:column;min-height:262mm}
   #laporanDoc>*{flex-shrink:0}
   .penutup{flex:1 1 auto;display:flex;flex-direction:column}
   .penutup .kendala{margin-bottom:22mm}
   .penutup .ttd{margin-top:auto}
-  .tb tr{break-inside:avoid;page-break-inside:avoid}
-  .tb th,.tb tr.tot td,.tb tr.bln td,.tb tr.sub td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .kop .logoKop{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
@@ -505,7 +520,7 @@ input,select{min-height:48px}
 
     <div class="sbBawah">
       <button type="button" class="menuItem keluar" onclick="logout()">🚪 <span>Keluar<small>Kembali ke layar PIN</small></span></button>
-      <div class="sbCatatan">Keuangan Wirausaha KIR TEI · v3.9</div>
+      <div class="sbCatatan">Keuangan Wirausaha KIR TEI<br><b class="verApp"></b><br><span class="verKet"></span></div>
     </div>
   </aside>
 
@@ -567,7 +582,7 @@ input,select{min-height:48px}
     <div id="daftar"><div class="kosong">Memuat data…</div></div>
   </div>
 
-  <div class="foot">Keuangan Wirausaha KIR TEI · v3.9</div>
+  <div class="foot">Keuangan Wirausaha KIR TEI · <b class="verApp"></b><br><span class="verKet"></span></div>
 </div>
 
 <div id="toast" class="hidden"></div>
@@ -575,6 +590,12 @@ input,select{min-height:48px}
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbwOtH0MSbkyZLIcQaLlnndjvjhOq9AXU-ncUHrnKgOSJCV6OHZ2fyME7aQzFg88gvqt6A/exec";
 const WAKTU_HAPUS = 10; // detik menunggu sebelum data benar-benar dihapus
+
+// ===== VERSI APLIKASI (tampil di menu samping, bagian bawah halaman, dan laporan cetak) =====
+// Setiap ada perubahan, naikkan nomor VERSI_APP dan tulis ringkas perubahannya di VERSI_KET.
+const VERSI_APP = 'v3.9.1 · 22 Nov 2026';
+const VERSI_KET = 'Cetak: tanda tangan di dasar kertas';
+const VERSI_NO = VERSI_APP.split(' ')[0]; // contoh: v3.9.1
 
 // LOGO EKSTRAKURIKULER (tampil di kop laporan cetak).
 // Cara tetap untuk semua perangkat: isi dengan alamat file logo di folder yang sama dengan index.html
@@ -584,6 +605,9 @@ const LOGO_BAWAAN = '';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+document.querySelectorAll('.verApp').forEach(e => { e.textContent = VERSI_APP; });
+document.querySelectorAll('.verKet').forEach(e => { e.textContent = VERSI_KET; });
 
 // Kirim ke server. Selalu mengembalikan objek JSON, atau melempar error dengan pesan yang jelas.
 const kirimJSON = async (data, batas = 90000) => {
@@ -1514,7 +1538,7 @@ const renderLaporan = () => {
         <div><br>Ketua Wirausaha<div class="nama">${esc(ketua)}</div></div>
         <div>${esc(tglPanjang(new Date()))}<br>Penanggung Jawab<div class="nama">${esc(bendahara)}</div></div>
       </div>
-      <div class="cetak-info">Dicetak dari aplikasi Keuangan Wirausaha KIR TEI pada ${esc(new Date().toLocaleString('id-ID'))}.</div>
+      <div class="cetak-info">Dicetak dari aplikasi Keuangan Wirausaha KIR TEI ${esc(VERSI_NO)} pada ${esc(new Date().toLocaleString('id-ID'))}.</div>
     </div>`;
 };
 

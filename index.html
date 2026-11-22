@@ -25,10 +25,11 @@ textarea{min-height:84px;resize:vertical}
 .btn:disabled{opacity:.6}
 
 /* Header */
-.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.top h1{flex:1;margin:0;font-size:22px;color:var(--biru)}
-.top button{border:1px solid var(--garis);background:#fff;border-radius:8px;padding:8px 14px}
-.top .btnMenu{width:46px;height:46px;padding:0;font-size:24px;line-height:1;color:var(--biru);flex-shrink:0}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top h1{flex:1;margin:0;font-size:20px;line-height:1.2;color:var(--biru)}
+.top .btnMenu{width:46px;height:46px;padding:0;font-size:24px;line-height:1;color:var(--biru);flex-shrink:0;border:1px solid var(--garis);background:#fff;border-radius:8px}
+.periodeTag{display:block;width:100%;text-align:left;border:1px solid var(--garis);background:#fff;border-radius:10px;
+  padding:10px 12px;margin:0 0 14px;font-weight:600;color:var(--biru);overflow-wrap:anywhere}
 
 /* Sidebar */
 #sidebarOverlay{position:fixed;inset:0;background:rgba(20,30,45,.5);z-index:40}
@@ -41,14 +42,18 @@ textarea{min-height:84px;resize:vertical}
 .sbHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .sbHead b{font-size:19px;color:var(--biru)}
 .sbHead button{border:0;background:var(--bg);border-radius:8px;width:42px;height:42px;font-size:20px}
+.sbPeriode{background:var(--bg);border-radius:10px;padding:12px;margin-bottom:14px}
+.sbPeriode label{font-size:13px;color:var(--abu);margin-bottom:6px}
+.sbPeriode select{font-weight:600}
 .menuItem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:14px;margin-bottom:10px;
   border:1px solid var(--garis);background:#fff;border-radius:10px;font-weight:700;color:var(--biru);min-height:54px}
 .menuItem.bahaya{color:var(--merah);border-color:#f0b4b4}
+.menuItem.keluar{color:var(--teks);background:var(--bg)}
 .menuItem small{display:block;font-weight:400;color:var(--abu);font-size:12px}
-.sbCatatan{font-size:12px;color:var(--abu);margin-top:auto;padding-top:14px}
+.sbBawah{margin-top:auto;padding-top:14px}
+.sbCatatan{font-size:12px;color:var(--abu);text-align:center}
 
-/* Periode kepengurusan */
-.periodeCard select{font-weight:600}
+/* Banner arsip */
 .banner{background:#fff8e1;border:1px solid #ffe08a;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px;overflow-wrap:anywhere}
 .banner .btn{margin-top:10px;padding:10px;min-height:44px}
 
@@ -169,6 +174,8 @@ textarea{min-height:84px;resize:vertical}
 .galeri figure{margin:0;border:1px solid #999;padding:6px;break-inside:avoid;page-break-inside:avoid}
 .galeri img{width:100%;height:230px;object-fit:contain;background:#f4f6f9;display:block}
 .galeri figcaption{font-size:11px;margin-top:4px}
+.penutup{break-inside:avoid;page-break-inside:avoid}
+.kendala{margin-top:14px;font-size:12px;white-space:pre-line;overflow-wrap:anywhere}
 .ttd{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:center;margin-top:28px;break-inside:avoid;page-break-inside:avoid}
 .ttd .nama{margin-top:64px;font-weight:700;text-decoration:underline;min-height:1.2em;overflow-wrap:anywhere}
 .cetak-info{font-size:11px;color:#555;margin-top:14px}
@@ -437,6 +444,11 @@ input,select{min-height:48px}
       <p class="kecil" id="lapPeriodeInfo" style="margin:0 0 14px"></p>
       <label class="cek"><input type="checkbox" id="lapFoto" checked> Sertakan lampiran foto bukti</label>
       <div class="fg">
+        <label for="lapKendala">Catatan kendala (tampil di laporan cetak)</label>
+        <textarea id="lapKendala" maxlength="600" placeholder="Contoh: anggota belum membawa nota; barang habis lebih awal. Kosongkan bila tidak ada."></textarea>
+        <p class="kecil">Tersimpan di perangkat ini, terpisah untuk tiap laporan (minggu, bulan, atau periode). Bila kosong, tercetak “Catatan kendala : -”.</p>
+      </div>
+      <div class="fg">
         <label for="lapPembina">Nama Pembina</label>
         <input type="text" id="lapPembina" placeholder="Nama pembina (mengetahui)">
       </div>
@@ -475,22 +487,28 @@ input,select{min-height:48px}
       <b>Menu</b>
       <button type="button" onclick="tutupSidebar()" aria-label="Tutup menu">✕</button>
     </div>
+
+    <div class="sbPeriode">
+      <label for="pilihPeriode">Periode kepengurusan</label>
+      <select id="pilihPeriode" aria-label="Pilih periode kepengurusan"></select>
+    </div>
+
     <button type="button" class="menuItem" onclick="menuLaporan()">🖨 <span>Cetak laporan<small>Mingguan, bulanan, atau satu periode</small></span></button>
     <button type="button" class="menuItem" id="btnMenuModal" onclick="menuModal()">💰 <span>Atur modal awal<small>Uang kas awal periode ini. Perlu PIN hapus</small></span></button>
     <button type="button" class="menuItem bahaya" id="btnTutupBuku" onclick="menuReset()">📕 <span>Reset (tutup buku)<small>Ganti pengurus. Perlu PIN reset 6 angka</small></span></button>
-    <div class="sbCatatan">Wirausaha KIR TEI · v3.8</div>
+
+    <div class="sbBawah">
+      <button type="button" class="menuItem keluar" onclick="logout()">🚪 <span>Keluar<small>Kembali ke layar PIN</small></span></button>
+      <div class="sbCatatan">Keuangan Wirausaha KIR TEI · v3.9</div>
+    </div>
   </aside>
 
   <div class="top">
     <button type="button" class="btnMenu" id="btnMenu" onclick="bukaSidebar()" aria-label="Buka menu">☰</button>
-    <h1>Keuangan KIR TEI</h1>
-    <button onclick="logout()">Keluar</button>
+    <h1>Keuangan Wirausaha KIR TEI</h1>
   </div>
 
-  <div class="card periodeCard">
-    <label for="pilihPeriode">Periode kepengurusan</label>
-    <select id="pilihPeriode" aria-label="Pilih periode kepengurusan"></select>
-  </div>
+  <button type="button" class="periodeTag" id="periodeTag" onclick="bukaSidebar()" aria-label="Ganti periode kepengurusan">Memuat periode…</button>
   <div id="bannerArsip" class="banner hidden"></div>
 
   <div class="card saldo">
@@ -543,7 +561,7 @@ input,select{min-height:48px}
     <div id="daftar"><div class="kosong">Memuat data…</div></div>
   </div>
 
-  <div class="foot">Wirausaha KIR TEI · v3.8</div>
+  <div class="foot">Keuangan Wirausaha KIR TEI · v3.9</div>
 </div>
 
 <div id="toast" class="hidden"></div>
@@ -799,6 +817,9 @@ const updateUI = () => {
   const infoP = infoPeriode(periodeLihat);
   const awalPer = saldoAwalPeriode(periodeLihat);
 
+  // Penanda periode di halaman utama (pilihan periode ada di sidebar)
+  $('periodeTag').textContent = (arsip ? '📁 Arsip: ' : '● Periode: ') + (periodeLihat || '…') + ' ▾';
+
   // Tampilan arsip: hanya baca
   $('barAksi').classList.toggle('hidden', arsip);
   $('btnTutupBuku').classList.toggle('hidden', arsip);
@@ -916,6 +937,8 @@ $('pilihPeriode').addEventListener('change', e => {
   filterBulan = lihatArsip() ? bulanTerbaruPeriode() : hariIni().slice(0, 7);
   $('filterBulan').value = filterBulan;
   updateUI();
+  tutupSidebar();
+  window.scrollTo(0, 0);
 });
 const kembaliAktif = () => {
   periodeLihat = periodeAktif;
@@ -1268,6 +1291,16 @@ $('btnHapusLogo').addEventListener('click', () => {
   segarkanLogoUI(); renderLaporan();
 });
 
+// ================== CATATAN KENDALA (tampil di laporan cetak) ==================
+// Disimpan per laporan: periode kepengurusan + jenis laporan + minggu/bulan yang dipilih.
+let kunciKendalaAktif = null;
+const bacaKendala = (k) => { try { return localStorage.getItem(k) || ''; } catch (x) { return ''; } };
+const simpanKendala = (k, v) => { try { if (v.trim()) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (x) {} };
+$('lapKendala').addEventListener('input', () => {
+  if (kunciKendalaAktif) simpanKendala(kunciKendalaAktif, $('lapKendala').value);
+  renderLaporan();
+});
+
 // ================== LAPORAN ==================
 const tglPanjang = (d) => d.toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' });
 const tglPendek = (s) => { const t = parseDateValue(s); return t ? new Date(t).toLocaleDateString('id-ID', { day:'2-digit', month:'2-digit', year:'numeric' }) : '-'; };
@@ -1282,6 +1315,7 @@ const bukaLaporan = (mode) => {
     $('lapKetua').value = localStorage.getItem('lapKetua') || '';
     $('lapBendahara').value = localStorage.getItem('lapBendahara') || '';
   } catch (x) {}
+  kunciKendalaAktif = null; // muat ulang catatan kendala sesuai laporan yang dipilih
   segarkanLogoUI();
   $('laporanScreen').classList.remove('hidden');
   $('laporanScreen').scrollTop = 0;
@@ -1300,12 +1334,13 @@ const renderLaporan = () => {
   const valid = dataPeriodeLihat().filter(i => !i.pendingDelete && parseDateValue(i.tanggal));
   const urut = (a, b) => (parseDateValue(a.tanggal) - parseDateValue(b.tanggal)) || formatJam(a.jam).localeCompare(formatJam(b.jam));
 
-  let judul, periode, saldoAwal = saldoAwalPeriode(periodeLihat), baris;
+  let judul, periode, kunciRentang, saldoAwal = saldoAwalPeriode(periodeLihat), baris;
 
   if (mode === 'periode') {
     // Seluruh bulan dalam satu kepengurusan
     baris = valid.slice().sort(urut);
     judul = 'LAPORAN PERTANGGUNGJAWABAN KEUANGAN';
+    kunciRentang = 'semua';
     const ts = baris.map(i => parseDateValue(i.tanggal));
     periode = ts.length
       ? 'Masa ' + tglPanjang(new Date(Math.min(...ts))) + ' – ' + tglPanjang(new Date(Math.max(...ts)))
@@ -1316,11 +1351,13 @@ const renderLaporan = () => {
       const v = $('lapBulan').value; if (!v) return;
       const [y, m] = v.split('-').map(Number);
       mulai = new Date(y, m - 1, 1); akhir = new Date(y, m, 0);
+      kunciRentang = v;
     } else {
       const v = $('lapMinggu').value; if (!v) return;
       const [y, m, d] = v.split('-').map(Number);
       const dow = (new Date(y, m - 1, d).getDay() + 6) % 7; // Senin = 0
       mulai = new Date(y, m - 1, d - dow); akhir = new Date(y, m - 1, d - dow + 6);
+      kunciRentang = mulai.getFullYear() + '-' + String(mulai.getMonth() + 1).padStart(2, '0') + '-' + String(mulai.getDate()).padStart(2, '0');
     }
     const t0 = mulai.getTime(), t1 = akhir.getTime();
     judul = mode === 'bulanan' ? 'LAPORAN KEUANGAN BULANAN' : 'LAPORAN KEUANGAN MINGGUAN';
@@ -1330,6 +1367,11 @@ const renderLaporan = () => {
     valid.forEach(i => { if (parseDateValue(i.tanggal) < t0) saldoAwal += delta(i); });
     baris = valid.filter(i => { const t = parseDateValue(i.tanggal); return t >= t0 && t <= t1; }).sort(urut);
   }
+
+  // Catatan kendala: dimuat dari penyimpanan saat jenis laporan / minggu / bulan / periode berganti
+  const kunciK = 'kendala|' + periodeLihat + '|' + mode + '|' + kunciRentang;
+  if (kunciK !== kunciKendalaAktif) { kunciKendalaAktif = kunciK; $('lapKendala').value = bacaKendala(kunciK); }
+  const kendala = $('lapKendala').value.trim();
 
   let tm = 0, tk = 0;
   baris.forEach(i => { if (i.jenis === 'PEMASUKAN') tm += jml(i); else if (i.jenis === 'PENGELUARAN') tk += jml(i); });
@@ -1394,7 +1436,7 @@ const renderLaporan = () => {
   const denganFoto = $('lapFoto').checked;
   const berFoto = baris.map((i, n) => ({ i, no: n + 1 })).filter(x => x.i.foto);
   const galeri = (denganFoto && berFoto.length) ? `
-    <h4 style="break-before:page;page-break-before:always">Lampiran Foto Bukti</h4>
+    <h4 style="break-after:avoid;page-break-after:avoid">Lampiran Foto Bukti</h4>
     <div class="galeri">${berFoto.map(x => `<figure>
       <img src="${esc(fotoSrc(x.i.foto))}" alt="Bukti no. ${x.no}">
       <figcaption><b>No. ${x.no}</b> · ${tglPendek(x.i.tanggal)} · ${x.i.jenis === 'PEMASUKAN' ? 'Masuk' : 'Keluar'} ${rp(jml(x.i))}<br>${esc(x.i.uraian || labelKategori(x.i.transaksi))}${namaPj(x.i) ? '<br>PJ: ' + esc(namaPj(x.i)) : ''}</figcaption>
@@ -1457,13 +1499,17 @@ const renderLaporan = () => {
     </table>
     ${denganFoto && tanpa ? `<p class="cetak-info">Catatan: ${tanpa} transaksi pada laporan ini belum memiliki foto bukti.</p>` : ''}
 
-    <div class="ttd">
-      <div>Mengetahui,<br>Pembina<div class="nama">${esc(pembina)}</div></div>
-      <div><br>Ketua Wirausaha<div class="nama">${esc(ketua)}</div></div>
-      <div>${esc(tglPanjang(new Date()))}<br>Penanggung Jawab<div class="nama">${esc(bendahara)}</div></div>
+    ${galeri}
+
+    <div class="penutup">
+      <div class="kendala"><b>Catatan kendala :</b> ${kendala ? esc(kendala) : '-'}</div>
+      <div class="ttd">
+        <div>Mengetahui,<br>Pembina<div class="nama">${esc(pembina)}</div></div>
+        <div><br>Ketua Wirausaha<div class="nama">${esc(ketua)}</div></div>
+        <div>${esc(tglPanjang(new Date()))}<br>Penanggung Jawab<div class="nama">${esc(bendahara)}</div></div>
+      </div>
     </div>
-    <div class="cetak-info">Dicetak dari aplikasi Keuangan KIR TEI pada ${esc(new Date().toLocaleString('id-ID'))}.</div>
-    ${galeri}`;
+    <div class="cetak-info">Dicetak dari aplikasi Keuangan Wirausaha KIR TEI pada ${esc(new Date().toLocaleString('id-ID'))}.</div>`;
 };
 
 ['lapJenis', 'lapMinggu', 'lapBulan', 'lapFoto'].forEach(id => $(id).addEventListener('change', renderLaporan));

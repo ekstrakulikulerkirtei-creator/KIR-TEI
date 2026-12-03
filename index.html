@@ -1,7 +1,23 @@
 <!DOCTYPE html>
 <!--
   Keuangan Wirausaha KIR TEI
-  VERSI TERBARU : v3.9.2 (22 November 2026)
+  VERSI TERBARU : v3.11.5 (3 Desember 2026)
+  PERUBAHAN v3.11.5: Tutorial interaktif: mulai dari beranda, tombol berkedip + tangan penunjuk untuk dicoba langsung,
+                   ceklis data wajib, kuis hitung untung belanja. Ketukan di luar panduan tidak menjalankan fitur sungguhan.
+  PERUBAHAN v3.11.4: Perbaikan bug: Atur modal / Reset tidak tampil bila dibuka dari halaman Untung atau Cetak (tertutup).
+                   Judul aplikasi + tombol periode kini selalu menempel di atas saat layar digulir.
+  PERUBAHAN v3.11.3: Menu samping hanya nama (tanpa keterangan). Halaman Untung belanja dan Cetak laporan kini mulai dari atas
+                   seperti beranda (sebelumnya terdorong ke tengah layar).
+  PERUBAHAN v3.11.2: Menu samping selebar setengah layar. Tombol ☰ + menu samping juga ada di layar Untung belanja dan
+                   Cetak laporan, plus tombol Beranda, supaya mudah berpindah halaman.
+  PERUBAHAN v3.11.1: Tutorial diperbarui (untung belanja + tombol menunya). Menu samping dilebarkan dan tombolnya
+                   diperbesar supaya lega di layar Android.
+  PERUBAHAN v3.11.0: Fitur Untung belanja: belanja dianggap modal, setoran sampai belanja berikutnya dianggap hasil.
+                   Kartu di halaman utama + layar rincian semua belanja + menu samping.
+  PERUBAHAN v3.10.0: Tutorial pengguna baru + tombol Tutorial di menu samping; PIN login bisa diingat di perangkat
+                   (hilang saat Keluar); keyboard tidak lagi membuat tampilan meloncat; label tombol pilihan
+                   ikut berubah saat data dimuat; saran nama penanggung jawab berupa tombol; perbaikan ekor script
+                   yang rusak (teks kode tampil di halaman dan masuk otomatis tidak berjalan).
   PERUBAHAN v3.9.2: Cetak laporan: "Mengetahui / tanda tangan" selalu di dasar HALAMAN TERAKHIR
                    (juga bila laporan lebih dari 1 halaman). Jarak dari catatan kendala bisa diatur
                    (5 - 120 mm) lewat menu Cetak laporan, ada pilihan "Tanda tangan di dasar kertas".
@@ -49,24 +65,35 @@ textarea{min-height:84px;resize:vertical}
   padding:10px 12px;margin:0 0 14px;font-weight:600;color:var(--biru);overflow-wrap:anywhere}
 
 /* Sidebar */
-#sidebarOverlay{position:fixed;inset:0;background:rgba(20,30,45,.5);z-index:40}
-#sidebar{position:fixed;top:0;left:0;bottom:0;width:290px;max-width:84vw;background:#fff;z-index:45;
+#sidebarOverlay{position:fixed;inset:0;background:rgba(20,30,45,.5);z-index:60}
+#sidebar{position:fixed;top:0;left:0;bottom:0;width:clamp(236px,50vw,340px);background:#fff;z-index:61;
   transform:translateX(-100%);visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s;
   display:flex;flex-direction:column;overflow:auto;
-  padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
   box-shadow:4px 0 18px rgba(0,0,0,.18)}
 #sidebar.buka{transform:none;visibility:visible;transition:transform .22s ease,visibility 0s}
-.sbHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.sbHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
 .sbHead b{font-size:19px;color:var(--biru)}
 .sbHead button{border:0;background:var(--bg);border-radius:8px;width:42px;height:42px;font-size:20px}
-.sbPeriode{background:var(--bg);border-radius:10px;padding:12px;margin-bottom:14px}
+.sbPeriode{background:var(--bg);border-radius:12px;padding:10px;margin-bottom:12px}
+.stickyAtas{position:sticky;top:0;z-index:30;background:var(--bg);margin:-12px -12px 12px;padding:12px 12px 8px}
+.stickyAtas .top{margin-bottom:8px}
+.stickyAtas .periodeTag{margin-bottom:0}
+.barHalaman{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;background:var(--bg);padding:0 0 12px;margin:0}
+.barHalaman .btnMenu{width:46px;height:46px;padding:0;font-size:24px;line-height:1;color:var(--biru);border:1px solid var(--garis);background:#fff;border-radius:8px;flex-shrink:0}
+.barHalaman b{font-size:17px;color:var(--biru)}
 .sbPeriode label{font-size:13px;color:var(--abu);margin-bottom:6px}
 .sbPeriode select{font-weight:600}
-.menuItem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:14px;margin-bottom:10px;
-  border:1px solid var(--garis);background:#fff;border-radius:10px;font-weight:700;color:var(--biru);min-height:54px}
+.menuItem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 10px;margin-bottom:10px;font-size:15px;line-height:1.3;
+  border:1px solid var(--garis);background:#fff;border-radius:12px;font-weight:700;color:var(--biru);min-height:52px;font-family:inherit}
+.menuItem{flex-shrink:0}
+.menuItem.aktif{background:#e8f1fb;border-color:var(--biru)}
+.menuItem>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.menuItem .ik{flex:0 0 auto;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:19px;background:var(--bg);border-radius:10px}
+.menuItem.bahaya .ik{background:#fdeaea}
 .menuItem.bahaya{color:var(--merah);border-color:#f0b4b4}
 .menuItem.keluar{color:var(--teks);background:var(--bg)}
-.menuItem small{display:block;font-weight:400;color:var(--abu);font-size:12px}
+.menuItem small{display:block;font-weight:400;color:var(--abu);font-size:12px;line-height:1.3;margin-top:2px;display:none}
 .sbBawah{margin-top:auto;padding-top:14px}
 .sbCatatan{font-size:12px;color:var(--abu);text-align:center;line-height:1.5}
 .sbCatatan b{color:var(--biru)}
@@ -121,8 +148,23 @@ textarea{min-height:84px;resize:vertical}
 .kosong{text-align:center;color:var(--abu);padding:18px 0}
 
 /* Jendela (login, form, PIN hapus) */
+/* ===== Untung belanja ===== */
+.untung{margin-top:12px;padding:14px;border:1px solid var(--garis)}
+.untung h3{margin:0 0 8px;font-size:15px}
+.untung .ub{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--abu);margin-top:4px}
+.untung .ub b{color:var(--teks)}
+.untung .hasil{font-size:22px;font-weight:700;margin:4px 0}
+.untung .plus{color:var(--hijau)}.untung .minus{color:var(--merah)}.untung .netral{color:var(--abu)}
+.untung .lencana{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:#eef1f5;margin-left:6px}
+.untung .lencana.plus{background:#e3f4ea}.untung .lencana.minus{background:#fde8e8}
+.untung .sub{border-top:1px dashed var(--garis);margin-top:10px;padding-top:8px}
+.untung .btn{margin-top:10px}
+.siklus{border:1px solid var(--garis);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+.siklus .kep{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--abu)}
 .layar{position:fixed;inset:0;background:rgba(20,30,45,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
-.layar.penuh{background:var(--bg)}
+.layar:not(.penuh){z-index:70}
+.layar.penuh{background:var(--bg);align-items:flex-start}
+.layar.penuh>.wrap{width:100%;margin:0 auto}
 .kotak{background:#fff;border-radius:14px;padding:22px;width:100%;max-width:380px;max-height:100%;overflow:auto}
 .kotak h2{margin:0 0 4px;font-size:21px}
 .kotak p.ket{margin:0 0 16px;color:var(--abu)}
@@ -150,7 +192,7 @@ textarea{min-height:84px;resize:vertical}
 .contohNama{background:#eef4fb;border:1px solid #c9dcf3;border-radius:8px;padding:8px 10px;font-size:13px;margin:8px 0 0;line-height:1.6}
 
 /* Lihat foto */
-#fotoScreen{background:rgba(0,0,0,.88);flex-direction:column;gap:12px;z-index:70}
+#fotoScreen{background:rgba(0,0,0,.88);flex-direction:column;gap:12px;z-index:75}
 #fotoBesar{max-width:100%;max-height:78vh;border-radius:8px;background:#fff}
 #fotoCap{color:#fff;text-align:center;font-size:14px}
 #fotoScreen button{width:auto;padding:10px 28px}
@@ -160,7 +202,7 @@ textarea{min-height:84px;resize:vertical}
 .foot{text-align:center;color:#98a2b3;font-size:12px;margin:18px 0 6px;line-height:1.5}
 
 /* ============ LAPORAN ============ */
-#laporanScreen{display:block;overflow:auto;z-index:60;align-items:flex-start}
+#laporanScreen{display:block;overflow:auto;z-index:50;align-items:flex-start}
 #laporanScreen .wrap{max-width:820px}
 .cek{display:flex;align-items:center;gap:10px;font-weight:600;margin:0 0 14px}
 .cek input{width:22px;height:22px;flex-shrink:0}
@@ -241,8 +283,129 @@ input,select{min-height:48px}
   .pin input{width:52px}
 }
 
+
+/* ===== Perbaikan viewport Android + kontrol sentuh ===== */
+:root{--tinggi-viewport:100dvh;--atas-viewport:0px}
+html,body{min-height:100%;overscroll-behavior-x:none}
+body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+/* Bar aksi tetap di bawah saat normal, tetapi tidak menutupi form ketika keyboard terbuka. */
+.aksi{position:fixed;bottom:0}
+/* Saat mengetik, bar tombol bawah disembunyikan langsung (tanpa animasi) supaya tidak menutupi form
+   dan tidak berkedip ketika keyboard naik-turun. */
+body.keyboard-open .aksi{display:none}
+/* Modal mengikuti tinggi visual viewport, bukan tinggi layar sebelum keyboard muncul. */
+.layar{top:var(--atas-viewport);height:var(--tinggi-viewport);bottom:auto;min-height:0;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;align-items:flex-start}
+.kotak{max-height:calc(var(--tinggi-viewport) - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y:auto;overscroll-behavior:contain;margin:auto;flex:0 0 auto}
+/* v3.10: tidak ada lagi perubahan posisi/ukuran kotak saat keyboard muncul (sumber loncatan tampilan). */
+/* Area sentuh pilihan Android lebih lega dan konsisten. */
+select{min-height:52px;padding:12px 42px 12px 14px;font-size:16px;line-height:1.35;border-radius:10px;
+  color:var(--teks);-webkit-appearance:auto;appearance:auto}
+option{font-size:16px;padding:10px}
+input,textarea{font-size:16px}
+.menuItem,.sbHead button,.btnMenu{min-height:48px}
+.stickyBtn{position:sticky;bottom:-8px;padding:10px 0 calc(8px + env(safe-area-inset-bottom));
+  background:linear-gradient(to bottom,rgba(255,255,255,.92),#fff 24%);z-index:3}
+@media(max-width:600px){
+  .layar{padding-left:10px;padding-right:10px}
+  .kotak{border-radius:12px;padding:18px;width:100%}
+  .fg{scroll-margin-block:16px}
+  .aksi{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.aksi{transition:none}}
+
+
+/* Dropdown custom: mencegah popup native Android yang tidak bisa dikustomisasi. */
+.customSelect{position:relative;width:100%;min-width:0}
+.customSelect select{position:absolute!important;width:1px!important;height:1px!important;min-height:1px!important;
+  opacity:0!important;pointer-events:none!important;left:0;bottom:0;padding:0!important;border:0!important}
+.customSelectTrigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;
+  padding:12px 14px;border:1px solid #b9c2cc;border-radius:10px;background:#fff;color:var(--teks);
+  text-align:left;font:inherit;font-size:16px;line-height:1.35}
+.customSelectTrigger:after{content:"";width:9px;height:9px;border-right:2px solid #667085;border-bottom:2px solid #667085;
+  transform:rotate(45deg);margin:-5px 4px 0 0;flex:none}
+.customSelectTrigger:focus-visible{outline:3px solid #8ab8ee;outline-offset:2px}
+#pilihanOverlay{position:fixed;inset:0;z-index:1000;display:none;align-items:flex-end;justify-content:center;
+  padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:rgba(0,0,0,.48)}
+#pilihanOverlay.buka{display:flex}
+.pilihanPanel{width:min(100%,560px);max-height:min(72dvh,620px);overflow:hidden;background:#fff;border-radius:18px;
+  box-shadow:0 12px 40px rgba(0,0,0,.28);display:flex;flex-direction:column}
+.pilihanHead{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--garis);font-weight:700}
+.pilihanTutup{width:38px;height:38px;border:0;border-radius:50%;background:#f0f2f5;font-size:22px;color:#344054}
+.pilihanList{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.pilihanItem{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:62px;padding:14px 18px;
+  border:0;border-bottom:1px solid #edf0f3;background:#fff;color:var(--teks);font:inherit;font-size:16px;text-align:left}
+.pilihanItem:last-child{border-bottom:0}
+.pilihanItem.aktif{color:var(--biru);font-weight:700;background:#f1f7ff}
+.pilihanRadio{width:21px;height:21px;border:2px solid #98a2b3;border-radius:50%;flex:none;display:grid;place-items:center}
+.pilihanItem.aktif .pilihanRadio{border-color:var(--biru)}
+.pilihanItem.aktif .pilihanRadio:after{content:"";width:11px;height:11px;border-radius:50%;background:var(--biru)}
+@media(min-width:700px){#pilihanOverlay{align-items:center}.pilihanPanel{max-height: min(70vh,620px)}}
+
+/* Saran nama penanggung jawab (pengganti daftar bawaan browser yang sering berkedip di Android) */
+.saranPj{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.saranChip{min-height:40px;padding:8px 14px;border:1px solid #c9dcf3;border-radius:999px;background:#eef4fb;color:var(--biru);
+  font:inherit;font-size:15px;font-weight:600}
+.saranChip:active{background:#d9e8fa}
+
+/* Masuk otomatis */
+#loginAuto{text-align:center}
+#loginAuto p{margin:6px 0 16px;color:var(--abu)}
+#loginAuto .btn+.btn{margin-top:10px}
+.ingatPin{margin:0 0 14px;font-weight:600}
+.ingatPin small{display:block;font-weight:400;color:var(--abu);font-size:12px}
+
+/* Tutorial */
+#tutorTangan{position:fixed;z-index:901;font-size:34px;line-height:1;pointer-events:none;animation:ketukTangan 1s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+#tutorTangan.hidden{display:none}
+@keyframes ketukTangan{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+#tutorTangan.turun{animation-name:ketukTurun}
+@keyframes ketukTurun{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+#tutorPanel.goyang{animation:goyang .35s}
+@keyframes goyang{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tutorAjak{margin-top:10px;padding:10px 12px;border-radius:10px;background:#fff6dd;border:1px solid #ffd978;font-weight:600}
+.tutorTips{margin-top:10px;padding:10px 12px;border-radius:10px;background:#eef4fb;border:1px solid #c9dcf3;font-size:14px}
+.tutorCek{display:grid;gap:8px;margin:10px 0}
+.cekBaris{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:10px 12px;border:1px solid var(--garis);background:#fff;border-radius:10px;font:inherit;color:var(--teks);min-height:48px}
+.cekBaris small{display:block;font-size:12px;color:var(--abu)}
+.cekKotak{flex:0 0 auto;width:24px;height:24px;border:2px solid #b8c2cf;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+.cekBaris.on{background:#e6f5ec;border-color:#9ad3b0}
+.cekBaris.on .cekKotak{background:#1f9d55;border-color:#1f9d55}
+.cekBaris.on .cekKotak:after{content:"✔";font-size:15px}
+.tutorCek.lengkap:after{content:"Lengkap! Semua data ini wajib diisi 👍";font-weight:700;color:#1f7a45;font-size:14px}
+.mockHitung{margin-top:10px;border:1px dashed #9db7d6;border-radius:10px;padding:10px 12px;background:#f7fafe}
+.mockHitung>div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.mockHitung .min{color:var(--merah)}.mockHitung .plus{color:var(--hijau)}
+.mockHitung .total{border-top:1px solid #cfdcec;margin-top:4px;padding-top:6px;font-size:16px}
+.tutorKuis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.kuisPilih{min-height:48px;border:1px solid var(--garis);background:#fff;border-radius:10px;font:inherit;font-weight:700;color:var(--biru);padding:6px}
+.kuisPilih.benar{background:#1f9d55;border-color:#1f9d55;color:#fff}
+.kuisPilih.salah{background:#fde8e8;border-color:#f0a8a8;color:#a33}
+.kuisPilih:disabled:not(.benar):not(.salah){opacity:.5}
+.kuisInfo{grid-column:1/-1;font-size:14px;padding:8px 10px;border-radius:8px;background:#fff6dd}
+.kuisInfo.ok{background:#e6f5ec;color:#1f7a45}
+#tutorScreen{position:fixed;inset:0;z-index:900;background:rgba(20,30,45,.18);pointer-events:none}
+#tutorPanel{pointer-events:auto}
+#tutorPanel{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;
+  background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 36px rgba(0,0,0,.35);max-height:62dvh;overflow:auto}
+#tutorPanel.atas{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
+.tutorAtas{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--abu);margin-bottom:4px}
+.tutorAtas button{border:0;background:none;color:var(--abu);text-decoration:underline;min-height:40px;padding:0 6px}
+#tutorJudul{margin:0 0 6px;font-size:19px;color:var(--biru)}
+#tutorIsi{font-size:15px;line-height:1.55}
+#tutorIsi .contohNama{font-size:13px}
+#tutorTitik{display:flex;justify-content:center;gap:6px;margin:12px 0}
+#tutorTitik i{width:8px;height:8px;border-radius:50%;background:#d0d5dd}
+#tutorTitik i.on{background:var(--biru);width:20px;border-radius:4px}
+.tutorTombol{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.tutorSorot{outline:4px solid #ffb300!important;outline-offset:3px;border-radius:12px;animation:denyut 1.2s ease-in-out infinite}
+@keyframes denyut{50%{outline-color:rgba(255,179,0,.3)}}
+@media(prefers-reduced-motion:reduce){.tutorSorot{animation:none}}
+
 @page{size:A4;margin:14mm}
 @media print{
+  #tutorScreen,#pilihanOverlay{display:none!important}
   body{background:#fff;padding:0;font-size:12px}
   body>*{display:none!important}
   #laporanScreen{display:block!important;position:static;background:#fff;padding:0;overflow:visible}
@@ -282,8 +445,16 @@ input,select{min-height:48px}
         <input type="password" class="log-pin" maxlength="1" required inputmode="numeric" aria-label="PIN angka 3">
         <input type="password" class="log-pin" maxlength="1" required inputmode="numeric" aria-label="PIN angka 4">
       </div>
+      <label class="cek ingatPin"><input type="checkbox" id="ingatPin" checked>
+        <span>Ingat PIN di perangkat ini<small>Tidak perlu mengetik PIN lagi. Hilang bila menekan Keluar.</small></span></label>
       <button type="submit" class="btn" id="btnLogin">Masuk</button>
     </form>
+    <div id="loginAuto" class="hidden">
+      <h2 style="margin-bottom:0">Masuk otomatis</h2>
+      <p id="loginAutoTeks">Memeriksa PIN yang tersimpan…</p>
+      <button type="button" class="btn hidden" id="btnAutoUlang">Coba lagi</button>
+      <button type="button" class="btn abu hidden" id="btnAutoManual">Ketik PIN sendiri</button>
+    </div>
     <p id="pesanError" class="galat"></p>
   </div>
 </div>
@@ -417,8 +588,8 @@ input,select{min-height:48px}
       </div>
       <div class="fg">
         <label for="pj">Nama penanggung jawab <span class="merah">*wajib</span></label>
-        <input type="text" id="pj" required list="daftarPj" autocomplete="off" autocapitalize="words" placeholder="Contoh: Budi Santoso">
-        <datalist id="daftarPj"></datalist>
+        <input type="text" id="pj" required autocomplete="off" autocapitalize="words" placeholder="Contoh: Budi Santoso" aria-controls="saranPj">
+        <div id="saranPj" class="saranPj hidden" aria-label="Saran nama penanggung jawab"></div>
         <div class="contohNama">
           <b>Wajib nama asli sesuai ID card</b> (KTP / kartu pelajar), bukan nama panggilan atau singkatan.<br>
           ✅ Contoh benar: <b>Budi Santoso</b><br>
@@ -458,8 +629,22 @@ input,select{min-height:48px}
 </div>
 
 <!-- LAPORAN -->
+<div id="untungScreen" class="layar penuh hidden">
+  <div class="wrap">
+  <div class="barHalaman"><button type="button" class="btnMenu" onclick="bukaSidebar()" aria-label="Buka menu">☰</button><b>Untung belanja</b></div>
+    <div class="card">
+      <h2 style="margin:0 0 6px;font-size:19px">📈 Untung belanja</h2>
+      <p class="ket" style="margin:0;font-size:13px;color:var(--abu)">Belanja dihitung sebagai <b>modal</b>. Setoran harian setelah belanja itu sampai belanja berikutnya dihitung sebagai <b>hasil</b>. Untung = hasil − modal. Belanja beruntun tanpa setoran di antaranya digabung jadi satu modal.</p>
+    </div>
+    <div id="untungRingkas" class="card untung"></div>
+    <div id="untungDaftar"></div>
+    <button type="button" class="btn" style="width:100%" onclick="history.back()">Tutup</button>
+  </div>
+</div>
+
 <div id="laporanScreen" class="layar penuh hidden">
   <div class="wrap">
+  <div class="barHalaman noprint"><button type="button" class="btnMenu" onclick="bukaSidebar()" aria-label="Buka menu">☰</button><b>Cetak laporan</b></div>
     <div class="card noprint">
       <h2 style="margin:0 0 12px;font-size:19px">Laporan siap cetak</h2>
       <div class="fg">
@@ -538,22 +723,30 @@ input,select{min-height:48px}
       <select id="pilihPeriode" aria-label="Pilih periode kepengurusan"></select>
     </div>
 
-    <button type="button" class="menuItem" onclick="menuLaporan()">🖨 <span>Cetak laporan<small>Mingguan, bulanan, atau satu periode</small></span></button>
-    <button type="button" class="menuItem" id="btnMenuModal" onclick="menuModal()">💰 <span>Atur modal awal<small>Uang kas awal periode ini. Perlu PIN hapus</small></span></button>
-    <button type="button" class="menuItem bahaya" id="btnTutupBuku" onclick="menuReset()">📕 <span>Reset (tutup buku)<small>Ganti pengurus. Perlu PIN reset 6 angka</small></span></button>
+    <button type="button" class="menuItem" data-layar="home" onclick="menuBeranda()"><span class="ik">🏠</span> <span>Beranda<small>Saldo dan catatan kas</small></span></button>
+    <button type="button" class="menuItem" data-layar="untungScreen" onclick="menuUntung()"><span class="ik">📈</span> <span>Untung belanja<small>Hasil setoran dari tiap belanja</small></span></button>
+    <button type="button" class="menuItem" data-layar="laporanScreen" onclick="menuLaporan()"><span class="ik">🖨</span> <span>Cetak laporan<small>Mingguan, bulanan, atau satu periode</small></span></button>
+    <button type="button" class="menuItem" id="btnMenuModal" onclick="menuModal()"><span class="ik">💰</span> <span>Atur modal awal<small>Uang kas awal periode ini. Perlu PIN hapus</small></span></button>
+    <button type="button" class="menuItem bahaya" id="btnTutupBuku" onclick="menuReset()"><span class="ik">📕</span> <span>Reset (tutup buku)<small>Ganti pengurus. Perlu PIN reset 6 angka</small></span></button>
+
+    <button type="button" class="menuItem" onclick="menuTutorial()"><span class="ik">📖</span> <span>Tutorial<small>Panduan cara memakai aplikasi</small></span></button>
 
     <div class="sbBawah">
-      <button type="button" class="menuItem keluar" onclick="logout()">🚪 <span>Keluar<small>Kembali ke layar PIN</small></span></button>
+      <button type="button" class="menuItem hidden" id="btnLupaPin" onclick="lupakanPin()"><span class="ik">🔒</span> <span>Lupakan PIN di perangkat ini<small>Saat masuk nanti harus mengetik PIN lagi</small></span></button>
+      <button type="button" class="menuItem keluar" onclick="logout()"><span class="ik">🚪</span> <span>Keluar<small>Kembali ke layar PIN</small></span></button>
       <div class="sbCatatan">Keuangan Wirausaha KIR TEI<br><b class="verApp"></b><br><span class="verKet"></span></div>
     </div>
   </aside>
 
+  <div class="stickyAtas">
   <div class="top">
     <button type="button" class="btnMenu" id="btnMenu" onclick="bukaSidebar()" aria-label="Buka menu">☰</button>
     <h1>Keuangan Wirausaha KIR TEI</h1>
   </div>
 
   <button type="button" class="periodeTag" id="periodeTag" onclick="bukaSidebar()" aria-label="Ganti periode kepengurusan">Memuat periode…</button>
+  </div>
+
   <div id="bannerArsip" class="banner hidden"></div>
 
   <div class="card saldo">
@@ -565,6 +758,8 @@ input,select{min-height:48px}
       <div>Total keluar<b id="grandTotalPengeluaran">Rp 0</b></div>
     </div>
   </div>
+
+  <div class="card untung hidden" id="untungCard"></div>
 
   <div class="aksi" id="barAksi">
     <button class="btn masuk" onclick="bukaForm('PEMASUKAN')">+ Uang masuk</button>
@@ -609,6 +804,21 @@ input,select{min-height:48px}
   <div class="foot">Keuangan Wirausaha KIR TEI · <b class="verApp"></b><br><span class="verKet"></span></div>
 </div>
 
+<!-- TUTORIAL -->
+<div id="tutorScreen" class="hidden">
+  <div id="tutorPanel" role="dialog" aria-modal="true" aria-labelledby="tutorJudul">
+    <div class="tutorAtas"><span id="tutorHitung"></span><button type="button" id="tutorLewati">Lewati tutorial</button></div>
+    <h3 id="tutorJudul"></h3>
+    <div id="tutorIsi"></div>
+    <div id="tutorTitik" aria-hidden="true"></div>
+    <div class="tutorTombol">
+      <button type="button" class="btn abu" id="tutorKembali">Kembali</button>
+      <button type="button" class="btn" id="tutorLanjut">Lanjut</button>
+    </div>
+  </div>
+  <div id="tutorTangan" class="hidden" aria-hidden="true">👆</div>
+</div>
+
 <div id="toast" class="hidden"></div>
 
 <script>
@@ -618,14 +828,14 @@ const WAKTU_HAPUS = 10; // detik menunggu sebelum data benar-benar dihapus
 // ===== VERSI APLIKASI (tampil di menu samping, bagian bawah halaman, dan laporan cetak) =====
 // Format utama.fitur.perbaikan:
 //   perbaikan / penyesuaian kecil -> naikkan VERSI_PERBAIKAN   (3.9.2 -> 3.9.3)
-//   fitur baru                    -> naikkan VERSI_FITUR, VERSI_PERBAIKAN kembali ke 0   (3.9.3 -> 3.10.0)
+//   fitur baru                    -> naikkan VERSI_FITUR, VERSI_PERBAIKAN kembali ke 0   (3.10.9 -> 3.11.0)
 //   perubahan besar               -> naikkan VERSI_UTAMA, dua angka lain kembali ke 0    (3.10.0 -> 4.0.0)
 // Lalu isi VERSI_TGL dan tulis ringkas perubahannya di VERSI_KET.
 const VERSI_UTAMA = 3;
-const VERSI_FITUR = 9;
-const VERSI_PERBAIKAN = 2;
-const VERSI_TGL = '22 Nov 2026';
-const VERSI_KET = 'Cetak: jarak tanda tangan bisa diatur';
+const VERSI_FITUR = 11;
+const VERSI_PERBAIKAN = 5;
+const VERSI_TGL = '3 Des 2026';
+const VERSI_KET = 'Tutorial interaktif (coba langsung, ceklis, kuis), selalu mulai dari beranda';
 const VERSI_NO = 'v' + VERSI_UTAMA + '.' + VERSI_FITUR + '.' + VERSI_PERBAIKAN; // contoh: v3.9.2
 const VERSI_APP = VERSI_NO + ' · ' + VERSI_TGL;
 
@@ -698,7 +908,13 @@ const bacaPin = (selector) => [...document.querySelectorAll(selector)].map(b => 
 try { localStorage.removeItem('lastPj'); sessionStorage.removeItem('lastPj'); } catch (x) {}
 
 // ================== SIDEBAR ==================
+const LAYAR_HALAMAN = ['untungScreen', 'laporanScreen'];
+const tutupHalaman = () => LAYAR_HALAMAN.forEach(id => $(id).classList.add('hidden'));
+const menuBeranda = () => { tutupSidebar(); tutupHalaman(); window.scrollTo(0, 0); };
 const bukaSidebar = () => {
+  const aktif = LAYAR_HALAMAN.find(id => !$(id).classList.contains('hidden')) || 'home';
+  document.querySelectorAll('#sidebar .menuItem[data-layar]').forEach(b => b.classList.toggle('aktif', b.dataset.layar === aktif));
+  $('btnLupaPin').classList.toggle('hidden', !bacaPinTersimpan());
   $('sidebar').classList.add('buka'); $('sidebar').setAttribute('aria-hidden', 'false');
   $('sidebarOverlay').classList.remove('hidden');
 };
@@ -706,9 +922,11 @@ const tutupSidebar = () => {
   $('sidebar').classList.remove('buka'); $('sidebar').setAttribute('aria-hidden', 'true');
   $('sidebarOverlay').classList.add('hidden');
 };
-const menuLaporan = () => { tutupSidebar(); bukaLaporan(); };
+const menuLaporan = () => { tutupSidebar(); tutupHalaman(); bukaLaporan(); };
 const menuReset = () => { tutupSidebar(); bukaTutupBuku(); };
 const menuModal = () => { tutupSidebar(); bukaModalAwal(); };
+const menuTutorial = () => { tutupSidebar(); mulaiTutorial(); };
+const lupakanPin = () => { hapusPinLokal(); $('btnLupaPin').classList.add('hidden'); toast('PIN di perangkat ini sudah dihapus. Saat masuk nanti, ketik PIN lagi.'); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') tutupSidebar(); });
 
 // ================== MASUK ==================
@@ -720,14 +938,56 @@ $('formLogin').addEventListener('submit', async (e) => {
   btn.disabled = true; btn.textContent = 'Memeriksa…'; err.style.display = 'none';
   try {
     const hasil = await kirimJSON({ action:'login', password:pin }, 30000);
-    if (hasil.status === 'success') { sessionStorage.setItem('isLoggedIn','true'); tampilkanAplikasi(); }
+    if (hasil.status === 'success') {
+      if ($('ingatPin').checked) simpanPinLokal(pin); else hapusPinLokal();
+      sessionStorage.setItem('isLoggedIn','true'); tampilkanAplikasi();
+    }
     else { err.textContent = 'PIN salah. Coba lagi.'; err.style.display = 'block'; }
   } catch (x) { err.textContent = 'Tidak bisa terhubung. Periksa internet Anda.'; err.style.display = 'block'; }
   finally { btn.disabled = false; btn.textContent = 'Masuk'; }
 });
 
-const tampilkanAplikasi = () => { $('loginScreen').classList.add('hidden'); $('appContent').classList.remove('hidden'); muatDataOnline(); };
-const logout = () => { sessionStorage.removeItem('isLoggedIn'); location.reload(); };
+const tampilkanAplikasi = () => {
+  $('loginScreen').classList.add('hidden'); $('appContent').classList.remove('hidden'); muatDataOnline();
+  setTimeout(cekTutorialPertama, 900); // pengguna baru: tampilkan tutorial sekali
+};
+// Keluar juga menghapus PIN yang tersimpan, supaya perangkat yang dipinjam tidak bisa masuk lagi.
+const logout = () => { sessionStorage.removeItem('isLoggedIn'); hapusPinLokal(); location.reload(); };
+
+// ---- PIN login tersimpan di perangkat (localStorage) ----
+// Catatan: PIN tersimpan apa adanya di perangkat ini. Siapa pun yang memegang HP yang sudah membuka aplikasi
+// bisa masuk tanpa mengetik PIN, sampai menekan Keluar atau "Lupakan PIN di perangkat ini" di menu samping.
+const KUNCI_PIN = 'pinMasuk';
+const bacaPinTersimpan = () => { try { const v = localStorage.getItem(KUNCI_PIN) || ''; return /^\d{4}$/.test(v) ? v : ''; } catch (x) { return ''; } };
+const simpanPinLokal = (pin) => { try { localStorage.setItem(KUNCI_PIN, pin); } catch (x) {} };
+const hapusPinLokal = () => { try { localStorage.removeItem(KUNCI_PIN); } catch (x) {} };
+
+const tampilFormLogin = (pesan) => {
+  $('loginAuto').classList.add('hidden'); $('formLogin').classList.remove('hidden');
+  const err = $('pesanError');
+  if (pesan) { err.textContent = pesan; err.style.display = 'block'; } else err.style.display = 'none';
+  const k = document.querySelectorAll('.log-pin'); k.forEach(b => b.value = ''); if (k[0]) k[0].focus();
+};
+const masukOtomatis = async () => {
+  const pin = bacaPinTersimpan();
+  if (!pin) return;
+  $('formLogin').classList.add('hidden'); $('loginAuto').classList.remove('hidden');
+  $('pesanError').style.display = 'none';
+  $('btnAutoUlang').classList.add('hidden'); $('btnAutoManual').classList.add('hidden');
+  $('loginAutoTeks').textContent = 'Memeriksa PIN yang tersimpan…';
+  try {
+    const hasil = await kirimJSON({ action:'login', password:pin }, 30000);
+    if (hasil.status === 'success') { sessionStorage.setItem('isLoggedIn','true'); tampilkanAplikasi(); return; }
+    hapusPinLokal(); // PIN sudah diganti di Sheet: buang yang lama
+    tampilFormLogin('PIN yang tersimpan sudah tidak berlaku. Ketik PIN yang baru.');
+  } catch (x) {
+    // Tidak ada internet: PIN tetap tersimpan, beri pilihan mencoba lagi
+    $('loginAutoTeks').textContent = 'Tidak bisa terhubung. Periksa internet Anda. PIN Anda tetap tersimpan.';
+    $('btnAutoUlang').classList.remove('hidden'); $('btnAutoManual').classList.remove('hidden');
+  }
+};
+$('btnAutoUlang').addEventListener('click', masukOtomatis);
+$('btnAutoManual').addEventListener('click', () => tampilFormLogin(''));
 
 // ================== DATA ==================
 let dataKeuangan = [];   // semua transaksi dari semua periode
@@ -793,11 +1053,28 @@ const petaNamaPj = (daftarNama) => {
 };
 const namaGabung = (peta, n) => peta[tokenNama(n).join(' ')] || String(n || '').trim() || '(tanpa nama)';
 
+// Saran nama berupa tombol kecil di bawah kolom nama (bukan daftar bawaan browser).
+let daftarNamaPj = [];
 const isiDaftarPj = () => {
   const { peta } = petaNamaPj(dataKeuangan.map(namaPj));
-  const s = new Set(Object.values(peta));
-  $('daftarPj').innerHTML = [...s].map(n => `<option value="${esc(n)}">`).join('');
+  daftarNamaPj = [...new Set(Object.values(peta))].filter(n => n && n !== '(tanpa nama)').sort((a, b) => a.localeCompare(b, 'id'));
+  tampilSaranPj(false);
 };
+const tampilSaranPj = (tampil = true) => {
+  const box = $('saranPj'), q = $('pj').value.trim().toLowerCase();
+  const cocok = daftarNamaPj.filter(n => n.toLowerCase() !== q && (!q || n.toLowerCase().includes(q))).slice(0, 6);
+  box.innerHTML = cocok.map(n => `<button type="button" class="saranChip">${esc(n)}</button>`).join('');
+  box.classList.toggle('hidden', !tampil || !cocok.length);
+};
+$('pj').addEventListener('focus', () => tampilSaranPj(true));
+$('pj').addEventListener('input', () => tampilSaranPj(true));
+$('pj').addEventListener('blur', () => setTimeout(() => tampilSaranPj(false), 150));
+// mousedown/pointerdown dicegah agar kolom nama tidak kehilangan fokus (keyboard tidak berkedip)
+['mousedown', 'pointerdown'].forEach(ev => $('saranPj').addEventListener(ev, e => e.preventDefault()));
+$('saranPj').addEventListener('click', e => {
+  const b = e.target.closest('.saranChip'); if (!b) return;
+  $('pj').value = b.textContent; tampilSaranPj(false);
+});
 
 // ----- Periode kepengurusan -----
 const infoPeriode = (nama) => daftarPeriode.find(p => p.nama === nama) || null;
@@ -875,6 +1152,7 @@ const bulanTerbaruPeriode = () => {
 
 const updateUI = () => {
   const data = dataPeriodeLihat();
+  renderUntungCard(data);
   const arsip = lihatArsip();
   const infoP = infoPeriode(periodeLihat);
   const awalPer = saldoAwalPeriode(periodeLihat);
@@ -1436,6 +1714,81 @@ const bukaLaporan = (mode) => {
   $('laporanScreen').scrollTop = 0;
   renderLaporan();
 };
+// ===== Untung belanja =====
+const hitungSiklus = (data) => {
+  const urut = data.filter(i => !i.pendingDelete && parseDateValue(i.tanggal))
+    .sort((a, b) => (parseDateValue(a.tanggal) - parseDateValue(b.tanggal)) || formatJam(a.jam).localeCompare(formatJam(b.jam)));
+  const siklus = []; let cur = null, setoranTanpaModal = 0;
+  urut.forEach(i => {
+    const jml = Number(i.jumlah) || 0;
+    const belanja = i.jenis === 'PENGELUARAN' && i.transaksi === 'Belanja';
+    const setoran = i.jenis === 'PEMASUKAN' && i.transaksi === 'Setoran Harian';
+    if (belanja) {
+      if (!cur || cur.setoran.length) { cur = { belanja: [], setoran: [], modal: 0, hasil: 0 }; siklus.push(cur); }
+      cur.belanja.push(i); cur.modal += jml;
+    } else if (setoran) {
+      if (cur) { cur.setoran.push(i); cur.hasil += jml; } else setoranTanpaModal += jml;
+    }
+  });
+  siklus.forEach((c, k) => {
+    c.untung = c.hasil - c.modal;
+    c.persen = c.modal > 0 ? (c.untung / c.modal) * 100 : 0;
+    c.berjalan = k === siklus.length - 1;
+    c.mulai = c.belanja[0].tanggal;
+  });
+  return { siklus, setoranTanpaModal };
+};
+const fmtPersen = (n) => (Math.round(n * 10) / 10).toString().replace('.', ',') + '%';
+const statusSiklus = (c) => {
+  const u = c.untung;
+  if (c.berjalan && !c.setoran.length) return { kls: 'netral', teks: 'Belum ada setoran', nilai: 'Rp 0' };
+  if (u > 0) return { kls: 'plus', teks: c.berjalan ? 'Sudah untung (sementara)' : 'Untung', nilai: '+' + formatRupiah(u) };
+  if (u === 0) return { kls: 'netral', teks: 'Balik modal', nilai: formatRupiah(0) };
+  return { kls: 'minus', teks: c.berjalan ? 'Belum balik modal' : 'Rugi', nilai: '−' + formatRupiah(-u) };
+};
+const barisSiklus = (c) => {
+  const st = statusSiklus(c);
+  const ket = c.berjalan
+    ? (c.setoran.length ? (c.untung < 0 ? 'Kurang ' + formatRupiah(-c.untung) + ' lagi untuk balik modal' : 'Setoran sudah melewati modal') : 'Menunggu setoran pertama')
+    : '';
+  return `<div class="kep"><span>Belanja ${esc(tglPendek(c.mulai))}${c.belanja.length > 1 ? ' (' + c.belanja.length + ' kali)' : ''}</span><span class="lencana ${st.kls}">${c.berjalan ? 'Berjalan' : st.teks}</span></div>
+    ${c.berjalan ? '' : `<div class="hasil ${st.kls}">${st.nilai} <small style="font-size:13px">(${c.untung >= 0 ? '+' : ''}${fmtPersen(c.persen)})</small></div>`}
+    ${c.berjalan ? `<div class="hasil ${st.kls}">${st.nilai}</div><div class="ub"><span>${esc(st.teks)}${ket ? ' · ' + esc(ket) : ''}</span></div>` : ''}
+    <div class="ub"><span>Modal belanja</span><b>${formatRupiah(c.modal)}</b></div>
+    <div class="ub"><span>Setoran (${c.setoran.length}x)</span><b>${formatRupiah(c.hasil)}</b></div>`;
+};
+const renderUntungCard = (data) => {
+  const el = $('untungCard'); if (!el) return;
+  const { siklus } = hitungSiklus(data);
+  if (!siklus.length) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+  const selesai = siklus.filter(c => !c.berjalan);
+  const terakhir = selesai[selesai.length - 1];
+  const jalan = siklus[siklus.length - 1];
+  let h = '<h3>📈 Untung dari belanja</h3>';
+  if (terakhir) h += '<div>' + barisSiklus(terakhir) + '</div>';
+  else h += '<div class="ub"><span>Belum ada belanja yang selesai (belum ada belanja berikutnya).</span></div>';
+  h += '<div class="sub">' + barisSiklus(jalan) + '</div>';
+  h += '<button type="button" class="btn" style="width:100%" onclick="bukaUntung()">Lihat semua belanja</button>';
+  el.innerHTML = h; el.classList.remove('hidden');
+};
+const bukaUntung = () => {
+  const { siklus, setoranTanpaModal } = hitungSiklus(dataPeriodeLihat());
+  const selesai = siklus.filter(c => !c.berjalan);
+  const mod = selesai.reduce((a, c) => a + c.modal, 0), has = selesai.reduce((a, c) => a + c.hasil, 0), unt = has - mod;
+  $('untungRingkas').innerHTML = siklus.length
+    ? `<h3>Ringkasan belanja selesai (${selesai.length})</h3>
+       <div class="ub"><span>Total modal</span><b>${formatRupiah(mod)}</b></div>
+       <div class="ub"><span>Total setoran</span><b>${formatRupiah(has)}</b></div>
+       <div class="hasil ${unt > 0 ? 'plus' : unt < 0 ? 'minus' : 'netral'}">${unt < 0 ? '−' : unt > 0 ? '+' : ''}${formatRupiah(Math.abs(unt))}</div>
+       ${setoranTanpaModal ? `<div class="ub"><span>Setoran sebelum belanja pertama (tidak dihitung)</span><b>${formatRupiah(setoranTanpaModal)}</b></div>` : ''}`
+    : '<div class="ub"><span>Belum ada catatan belanja di periode ini.</span></div>';
+  $('untungDaftar').innerHTML = siklus.slice().reverse().map(c => `<div class="siklus untung" style="padding:12px">${barisSiklus(c)}</div>`).join('');
+  $('untungScreen').classList.remove('hidden');
+  history.pushState({ halamanAplikasi: true }, '');
+};
+const tutupUntung = () => $('untungScreen').classList.add('hidden');
+const menuUntung = () => { tutupSidebar(); tutupHalaman(); bukaUntung(); };
+window.menuBeranda = menuBeranda; window.bukaUntung = bukaUntung; window.menuUntung = menuUntung; window.tutupUntung = tutupUntung;
 const tutupLaporan = () => $('laporanScreen').classList.add('hidden');
 
 const renderLaporan = () => {
@@ -1648,14 +2001,326 @@ $('btnCetak').addEventListener('click', async () => {
   window.print();
 });
 
-// Android: pastikan kolom yang diketik tidak tertutup keyboard
-document.addEventListener('focusin', (e) => {
-  if (e.target.closest && e.target.closest('.kotak') && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) {
-    setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
-  }
-});
+// Dropdown custom Android: nilai tetap disinkronkan ke elemen select asli agar logika aplikasi tidak berubah.
+(() => {
+  const selects = [...document.querySelectorAll('select')];
+  if (!selects.length) return;
+  const overlay = document.createElement('div');
+  overlay.id = 'pilihanOverlay';
+  overlay.innerHTML = '<div class="pilihanPanel" role="dialog" aria-modal="true" aria-labelledby="pilihanJudul"><div class="pilihanHead"><span id="pilihanJudul">Pilih opsi</span><button type="button" class="pilihanTutup" aria-label="Tutup">×</button></div><div class="pilihanList" role="listbox"></div></div>';
+  document.body.appendChild(overlay);
+  const list = overlay.querySelector('.pilihanList');
+  const heading = overlay.querySelector('#pilihanJudul');
+  let activeSelect = null;
+  const labelFor = (sel) => {
+    const label = sel.id ? document.querySelector(`label[for="${sel.id}"]`) : null;
+    return sel.getAttribute('aria-label') || (label && label.textContent.trim()) || 'Pilih opsi';
+  };
+  const sync = (sel) => {
+    const trigger = sel.parentElement.querySelector('.customSelectTrigger');
+    if (!trigger) return;
+    const opt = sel.options[sel.selectedIndex];
+    trigger.querySelector('.customSelectText').textContent = opt ? opt.textContent.trim() : 'Pilih opsi';
+    trigger.setAttribute('aria-label', labelFor(sel) + ': ' + (opt ? opt.textContent.trim() : 'Pilih opsi'));
+  };
+  const close = () => { overlay.classList.remove('buka'); activeSelect = null; };
+  const open = (sel) => {
+    const f = document.activeElement; if (f && f !== document.body && f.blur) f.blur(); // tutup keyboard dulu
+    activeSelect = sel;
+    heading.textContent = labelFor(sel);
+    list.replaceChildren();
+    [...sel.options].forEach((opt, index) => {
+      if (opt.disabled && !opt.value) return;
+      const item = document.createElement('button');
+      item.type = 'button'; item.className = 'pilihanItem' + (sel.selectedIndex === index ? ' aktif' : '');
+      item.setAttribute('role','option'); item.setAttribute('aria-selected', sel.selectedIndex === index ? 'true' : 'false');
+      const name = document.createElement('span'); name.textContent = opt.textContent.trim();
+      const radio = document.createElement('span'); radio.className = 'pilihanRadio';
+      item.append(name, radio);
+      item.addEventListener('click', () => {
+        sel.selectedIndex = index;
+        sel.dispatchEvent(new Event('change', {bubbles:true}));
+        sync(sel); close();
+      });
+      list.appendChild(item);
+    });
+    overlay.classList.add('buka');
+    const current = list.querySelector('.aktif');
+    if (current) current.scrollIntoView({block:'nearest'});
+  };
+  selects.forEach(sel => {
+    if (sel.closest('.customSelect')) return;
+    const wrap = document.createElement('div'); wrap.className = 'customSelect';
+    sel.parentNode.insertBefore(wrap, sel); wrap.appendChild(sel);
+    const trigger = document.createElement('button'); trigger.type = 'button'; trigger.className = 'customSelectTrigger';
+    trigger.innerHTML = '<span class="customSelectText"></span>';
+    trigger.setAttribute('aria-haspopup','listbox');
+    trigger.addEventListener('click', () => open(sel));
+    wrap.appendChild(trigger);
+    sel.addEventListener('change', () => sync(sel));
+    // Label tombol harus ikut berubah saat nilai diubah lewat kode (isi ulang opsi, .value = ..., form.reset())
+    const dVal = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    const dIdx = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'selectedIndex');
+    Object.defineProperty(sel, 'value', { configurable: true, get() { return dVal.get.call(this); }, set(v) { dVal.set.call(this, v); sync(this); } });
+    Object.defineProperty(sel, 'selectedIndex', { configurable: true, get() { return dIdx.get.call(this); }, set(v) { dIdx.set.call(this, v); sync(this); } });
+    new MutationObserver(() => sync(sel)).observe(sel, { childList: true, subtree: true });
+    if (sel.form) sel.form.addEventListener('reset', () => setTimeout(() => sync(sel), 0));
+    sel.addEventListener('invalid', (e) => { e.preventDefault(); open(sel); });
+    sync(sel);
+  });
+  overlay.querySelector('.pilihanTutup').addEventListener('click', close);
+  overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && overlay.classList.contains('buka')) close(); });
+})();
 
+// Keyboard Android/iOS tanpa loncatan tampilan.
+// - Chrome Android (meta viewport interactive-widget=resizes-content): tinggi 100dvh ikut mengecil sendiri,
+//   jadi JS TIDAK menyetel tinggi apa pun (inilah yang dulu bentrok dan membuat modal meloncat).
+// - Browser yang tidak mengecilkan layout (mis. iOS Safari): tinggi mengikuti visual viewport.
+// - Status "keyboard terbuka" hanya mengikuti fokus ke kolom ketik, dengan jeda singkat sehingga
+//   perpindahan antar kotak PIN tidak membuat tampilan berkedip.
+(() => {
+  const root = document.documentElement;
+  const vv = window.visualViewport;
+  const kolomKetik = (el) => !!(el && el.matches && el.matches('input,textarea') &&
+    !['file', 'checkbox', 'radio', 'button', 'submit', 'range'].includes((el.type || '').toLowerCase()));
+  let raf = 0, terakhir = '';
+  const ukur = () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const tinggi = vv ? vv.height : window.innerHeight;
+      const ikutVisual = window.innerHeight - tinggi > 80;
+      const nilai = ikutVisual ? Math.round(tinggi) + '|' + Math.round(vv.offsetTop) : '';
+      if (nilai === terakhir) return;
+      terakhir = nilai;
+      if (ikutVisual) {
+        root.style.setProperty('--tinggi-viewport', Math.max(240, tinggi) + 'px');
+        root.style.setProperty('--atas-viewport', Math.max(0, vv.offsetTop) + 'px');
+      } else {
+        root.style.removeProperty('--tinggi-viewport');
+        root.style.removeProperty('--atas-viewport');
+      }
+    });
+  };
+  if (vv) { vv.addEventListener('resize', ukur, { passive: true }); vv.addEventListener('scroll', ukur, { passive: true }); }
+  window.addEventListener('resize', ukur, { passive: true });
+
+  let tunda = 0;
+  document.addEventListener('focusin', (e) => {
+    if (kolomKetik(e.target)) { clearTimeout(tunda); document.body.classList.add('keyboard-open'); }
+    if (!e.target.matches || !e.target.matches('input,select,textarea')) return;
+    // Setelah keyboard selesai naik, geser hanya bila kolom masih terpotong
+    setTimeout(() => {
+      const el = e.target;
+      if (!el.isConnected || document.activeElement !== el) return;
+      const r = el.getBoundingClientRect();
+      const h = vv ? vv.height : window.innerHeight;
+      if (r.bottom > h - 12 || r.top < 8) el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'auto' });
+    }, 320);
+  });
+  document.addEventListener('focusout', () => {
+    clearTimeout(tunda);
+    tunda = setTimeout(() => document.body.classList.toggle('keyboard-open', kolomKetik(document.activeElement)), 140);
+  });
+  ukur();
+})();
+
+// Cegah browser mengubah posisi scroll otomatis
+history.scrollRestoration = 'manual';
+
+// Simpan posisi scroll terakhir
+let posisiScrollTerakhir = window.scrollY;
+
+window.addEventListener('scroll', () => {
+  posisiScrollTerakhir = window.scrollY;
+}, { passive: true });
+
+// ===== TOMBOL BACK ANDROID =====
+(() => {
+  // Siapkan riwayat agar tombol Back bisa mendeteksi halaman aktif.
+  history.pushState({ halamanAplikasi: true }, '');
+
+  window.addEventListener('popstate', () => {
+    const terlihat = id => {
+      const el = document.getElementById(id);
+      return el && !el.classList.contains('hidden');
+    };
+
+    // Jika pilihan dropdown sedang terbuka, tutup dahulu.
+    const pilihan = document.getElementById('pilihanOverlay');
+    if (pilihan && pilihan.classList.contains('buka')) {
+      history.pushState({ halamanAplikasi: true }, '');
+      pilihan.querySelector('.pilihanTutup').click();
+      return;
+    }
+
+    // Jika menu samping terbuka.
+    if (document.getElementById('sidebar')?.classList.contains('buka')) {
+      history.pushState({ halamanAplikasi: true }, '');
+      tutupSidebar();
+      return;
+    }
+
+    // Jika kotak konfirmasi terbuka, pilih Batal.
+    if (terlihat('konfirmScreen')) {
+      history.pushState({ halamanAplikasi: true }, '');
+      document.getElementById('konfirmBatal').click();
+      return;
+    }
+
+    // Tutup layar/modal yang sedang terbuka.
+    const daftarModal = [
+      ['tutorScreen', selesaiTutor],
+      ['untungScreen', tutupUntung],
+      ['fotoScreen', tutupFoto],
+      ['formScreen', tutupForm],
+      ['deleteScreen', tutupModalHapus],
+      ['tutupScreen', tutupModalTutup],
+      ['modalScreen', tutupModalAwal],
+      ['laporanScreen', tutupLaporan]
+    ];
+
+    for (const [id, fungsiTutup] of daftarModal) {
+      if (terlihat(id)) {
+        history.pushState({ halamanAplikasi: true }, '');
+        fungsiTutup();
+        return;
+      }
+    }
+
+    // Jika tidak ada modal, tombol Back kembali ke halaman sebelumnya.
+  });
+})();
+
+// ================== TUTORIAL ==================
+const KUNCI_TUTOR = 'tutorialSelesai';
+const LANGKAH_TUTOR = [
+  { j: 'Selamat datang 👋',
+    i: 'Aplikasi ini mencatat <b>uang masuk</b> dan <b>uang keluar</b> kas ekstrakurikuler, lengkap dengan <b>foto bukti</b>, lalu menyiapkan <b>laporan siap cetak</b>.<div class="tutorTips">👆 Di tutorial ini kamu akan <b>mencoba langsung</b>: ketuk tombol yang <b>berkedip kuning</b> dan ikuti petunjuknya. Tidak ada data yang tersimpan.</div>' },
+  { j: 'Saldo kas', t: '.card.saldo',
+    i: 'Di sini terlihat <b>uang kas saat ini</b>, total uang masuk, dan total uang keluar untuk periode kepengurusan yang sedang aktif.' },
+  { j: 'Coba: catat uang masuk', t: '#barAksi .btn.masuk', ketuk: true,
+    i: 'Tombol hijau <b>+ Uang masuk</b> dipakai saat kas menerima uang (misalnya <b>setoran harian</b>). Tombol merah <b>− Uang keluar</b> dipakai saat kas dipakai (misalnya <b>belanja</b>).<div class="tutorAjak">👉 Coba ketuk <b>+ Uang masuk</b> yang berkedip.</div>' },
+  { j: 'Isi data dengan benar',
+    i: 'Formulir akan meminta data berikut. <b>Ketuk tiap baris</b> untuk memberi tanda ✔ setelah kamu paham.<div id="tutorCek" class="tutorCek"></div><div class="contohNama"><b>Nama harus nama asli sesuai ID card</b> (KTP / kartu pelajar). Contoh: <b>Ade Junaidi</b>, bukan "Ade" atau "Jun".</div>',
+    ui: (box) => {
+      const baris = [['💰', 'Jumlah', 'angka rupiah, tanpa titik'], ['🏷️', 'Kategori', 'Setoran Harian, Belanja, dll.'], ['📷', 'Foto bukti', 'wajib: nota atau kegiatan'], ['🪪', 'Nama penanggung jawab', 'nama asli sesuai ID card']];
+      const w = box.querySelector('#tutorCek');
+      w.innerHTML = baris.map(b => '<button type="button" class="cekBaris"><span class="cekKotak"></span><span><b>' + b[0] + ' ' + b[1] + '</b><small>' + b[2] + '</small></span></button>').join('');
+      w.querySelectorAll('.cekBaris').forEach(x => x.addEventListener('click', () => {
+        x.classList.toggle('on');
+        const sem = w.querySelectorAll('.cekBaris.on').length === baris.length;
+        w.classList.toggle('lengkap', sem);
+      }));
+    } },
+  { j: 'Untung dari belanja', t: '#untungCard',
+    i: 'Belanja dihitung sebagai <b>modal</b>. Setoran sampai belanja berikutnya dihitung <b>hasil</b>.<div class="mockHitung"><div>🛒 Belanja <b class="min">−Rp 100.000</b></div><div>💵 Setoran sesudahnya <b class="plus">+Rp 120.000</b></div><div class="total">Untung = <b id="tutorHasil">?</b></div></div><div class="tutorAjak">🧮 Coba tebak: berapa untungnya?</div><div id="tutorKuis" class="tutorKuis"></div>',
+    ui: (box) => {
+      const w = box.querySelector('#tutorKuis');
+      [['Rp 20.000', true], ['Rp 120.000', false], ['Rp 220.000', false]].forEach(([t, benar]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'kuisPilih'; b.textContent = t;
+        b.addEventListener('click', () => {
+          if (benar) {
+            w.querySelectorAll('.kuisPilih').forEach(x => x.disabled = true); b.classList.add('benar');
+            box.querySelector('#tutorHasil').textContent = 'Rp 20.000 ✔';
+            w.insertAdjacentHTML('beforeend', '<div class="kuisInfo ok">Betul! Setoran Rp 120.000 − modal Rp 100.000 = untung Rp 20.000.</div>');
+          } else { b.classList.add('salah'); b.disabled = true; if (!w.querySelector('.kuisInfo')) w.insertAdjacentHTML('beforeend', '<div class="kuisInfo">Hampir. Ingat: untung = setoran − modal.</div>'); }
+        });
+        w.appendChild(b);
+      });
+    } },
+  { j: 'Ringkasan dan riwayat', t: '.cari',
+    i: 'Cari transaksi lewat kata kunci, kategori, atau nama. Pilih <b>2 bulan</b> atau <b>3 bulan</b> untuk mencari di bulan sebelumnya sekaligus. Ketuk foto kecil untuk memperbesar. Tombol <b>Hapus</b> memerlukan PIN hapus dan alasan.' },
+  { j: 'Coba: buka menu samping', t: '#btnMenu', ketuk: true,
+    i: 'Semua fitur lain ada di menu samping.<div class="tutorAjak">👉 Ketuk tombol <b>☰</b> yang berkedip di kiri atas.</div>' },
+  { j: 'Periode kepengurusan', sidebar: true, t: '#sidebar .sbPeriode',
+    i: 'Pilih periode kepengurusan di sini. Arsip pengurus lama bisa <b>dilihat dan dicetak</b>, tetapi tidak bisa diubah.' },
+  { j: 'Coba: untung belanja', sidebar: true, t: '#sidebar [onclick="menuUntung()"]', ketuk: true,
+    i: 'Rincian <b>semua belanja</b> di periode yang dipilih: modal, setoran, untung atau rugi, dan persentasenya.<div class="tutorAjak">👉 Ketuk <b>Untung belanja</b>. (Di tutorial ini halamannya tidak dibuka.)</div>' },
+  { j: 'Coba: cetak laporan', sidebar: true, t: '#sidebar [onclick="menuLaporan()"]', ketuk: true,
+    i: 'Buat laporan <b>mingguan</b>, <b>bulanan</b>, atau <b>seluruh bulan satu periode</b>. Isi catatan kendala, nama pembina, ketua, dan penanggung jawab, lalu tekan <b>Cetak / Simpan PDF</b>.<div class="tutorAjak">👉 Ketuk <b>Cetak laporan</b>.</div>' },
+  { j: 'Modal awal', sidebar: true, t: '#btnMenuModal', ketuk: true,
+    i: '<b>Atur modal awal</b> dipakai untuk mengisi uang kas di awal periode. Perlu <b>PIN hapus</b>.<div class="tutorAjak">👉 Ketuk <b>Atur modal awal</b>.</div>' },
+  { j: 'Reset (tutup buku)', sidebar: true, t: '#btnTutupBuku', ketuk: true,
+    i: 'Dipakai saat <b>ganti pengurus</b>. Perlu <b>PIN reset 6 angka</b>. Data lama menjadi <b>arsip</b>, tidak dihapus.<div class="tutorAjak">👉 Ketuk <b>Reset</b>. (Tidak akan benar-benar mereset.)</div>' },
+  { j: 'Lupa cara pakainya?', sidebar: true, t: '#sidebar [onclick="menuTutorial()"]',
+    i: 'Tombol <b>📖 Tutorial</b> ini membuka panduan lagi kapan saja. Tombol <b>Keluar</b> juga menghapus PIN yang tersimpan di perangkat ini.<div class="tutorTips">🎉 Selesai! Tekan <b>Selesai</b> untuk mulai mencatat.</div>' }
+];
+let tutorNo = 0;
+const tutorBersih = () => { document.querySelectorAll('.tutorSorot').forEach(e => e.classList.remove('tutorSorot')); $('tutorTangan').classList.add('hidden'); };
+const tutorMaju = () => { if (tutorNo < LANGKAH_TUTOR.length - 1) { tutorNo++; tutorTampil(); } else selesaiTutor(); };
+const tutorTampil = () => {
+  const L = LANGKAH_TUTOR[tutorNo], akhir = tutorNo === LANGKAH_TUTOR.length - 1;
+  tutorBersih();
+  if (L.sidebar) bukaSidebar(); else tutupSidebar();
+  $('tutorJudul').textContent = L.j;
+  $('tutorIsi').innerHTML = L.i;
+  if (L.ui) L.ui($('tutorIsi'));
+  $('tutorHitung').textContent = 'Langkah ' + (tutorNo + 1) + ' dari ' + LANGKAH_TUTOR.length;
+  $('tutorTitik').innerHTML = LANGKAH_TUTOR.map((_, k) => '<i class="' + (k === tutorNo ? 'on' : '') + '"></i>').join('');
+  $('tutorKembali').style.visibility = tutorNo === 0 ? 'hidden' : 'visible';
+  $('tutorLanjut').textContent = akhir ? 'Selesai' : (L.ketuk ? 'Lewati langkah ini' : 'Lanjut');
+  $('tutorLanjut').classList.toggle('abu', !!L.ketuk);
+  $('tutorLewati').classList.toggle('hidden', akhir);
+  const panel = $('tutorPanel'); panel.classList.remove('atas');
+  const el = L.t ? document.querySelector(L.t) : null;
+  const letak = () => {
+    if (!el || !el.getClientRects().length) return;
+    el.classList.add('tutorSorot');
+    const r = el.getBoundingClientRect();
+    const bawah = r.top + r.height / 2 > window.innerHeight * 0.5;
+    panel.classList.toggle('atas', bawah);
+    if (L.ketuk) { // tangan penunjuk
+      const t = $('tutorTangan'); const diBawahLayar = r.bottom + 48 > window.innerHeight;
+      t.textContent = diBawahLayar ? '👇' : '👆'; t.classList.toggle('turun', diBawahLayar);
+      t.style.left = Math.min(Math.max(r.left + r.width * 0.65, 12), window.innerWidth - 44) + 'px';
+      t.style.top = (diBawahLayar ? r.top - 46 : r.bottom - 4) + 'px';
+      t.classList.remove('hidden');
+    }
+  };
+  if (el && !L.sidebar) { el.scrollIntoView({ block: 'center', behavior: 'auto' }); setTimeout(letak, 80); }
+  else if (el) setTimeout(letak, 300); // tunggu sidebar selesai bergeser
+  panel.scrollTop = 0;
+};
+const mulaiTutorial = () => {
+  // Mulai dari beranda: tutup halaman Untung/Cetak, menu, dan layar lain yang mungkin terbuka.
+  tutupSidebar(); tutupHalaman();
+  ['modalScreen', 'tutupScreen', 'deleteScreen', 'formScreen', 'fotoScreen'].forEach(id => { const x = $(id); if (x) x.classList.add('hidden'); });
+  window.scrollTo(0, 0);
+  tutorNo = 0;
+  $('tutorScreen').classList.remove('hidden');
+  tutorTampil();
+};
+const selesaiTutor = () => {
+  $('tutorScreen').classList.add('hidden');
+  tutorBersih(); tutupSidebar();
+  try { localStorage.setItem(KUNCI_TUTOR, '1'); } catch (x) {}
+  window.scrollTo(0, 0);
+};
+// Hanya untuk pengguna yang belum pernah melihat tutorial (dan penyimpanan perangkat berfungsi)
+const cekTutorialPertama = () => {
+  try { if (localStorage.getItem(KUNCI_TUTOR) === '1') return; localStorage.setItem('cobaSimpan', '1'); localStorage.removeItem('cobaSimpan'); }
+  catch (x) { return; }
+  if (!$('tutorScreen').classList.contains('hidden')) return;
+  mulaiTutorial();
+};
+$('tutorLanjut').addEventListener('click', tutorMaju);
+$('tutorKembali').addEventListener('click', () => { if (tutorNo > 0) { tutorNo--; tutorTampil(); } });
+$('tutorLewati').addEventListener('click', selesaiTutor);
+// Selama tutorial, ketukan di luar panel tidak menjalankan fitur sungguhan.
+// Hanya tombol yang berkedip pada langkah "Coba" yang dihitung, lalu tutorial maju.
+document.addEventListener('click', (e) => {
+  if ($('tutorScreen').classList.contains('hidden') || e.target.closest('#tutorPanel')) return;
+  e.preventDefault(); e.stopPropagation();
+  const L = LANGKAH_TUTOR[tutorNo], el = L.t ? document.querySelector(L.t) : null;
+  if (L.ketuk && el && el.contains(e.target)) tutorMaju();
+  else { const p = $('tutorPanel'); p.classList.remove('goyang'); void p.offsetWidth; p.classList.add('goyang'); }
+}, true);
+
+// ================== MULAI ==================
+// (Dulu bagian ini berada di luar tag script sehingga tidak pernah berjalan dan teksnya tampil di halaman.)
 if (sessionStorage.getItem('isLoggedIn') === 'true') tampilkanAplikasi();
+else masukOtomatis();
 </script>
 </body>
 </html>
